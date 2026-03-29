@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lo que siento por ti es tan grande que ni el corazón más gigante podría contenerlo</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        overflow: hidden;
+        height: 100vh;
+        background: radial-gradient(circle at center, #ff4d6d, #8b0000);
+        background-size: 400% 400%;
+        animation: gradientShift 8s ease infinite;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    .text {
+        position: absolute;
+        bottom: 60px;
+        width: 100%;
+        text-align: center;
+        font-size: 3rem;
+        color: #fff;
+        letter-spacing: 6px;
+        text-shadow: 0 0 10px rgba(255,255,255,0.8),
+                     0 0 20px rgba(255,100,150,0.8);
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeUp 3s ease forwards;
+        animation-delay: 2s;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .text::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 2px;
+        height: 100%;
+        background: #fff;
+        animation: blink 1s infinite;
+    }
+
+    /* --- NUEVO ESTILO PARA LAS FRASES FLOTANTES --- */
+    .floating-phrase {
+        position: absolute;
+        color: #fff;
+        font-size: 1.5rem;
+        font-style: italic;
+        text-shadow: 0 0 10px rgba(255, 100, 150, 0.8),
+                     0 0 20px rgba(255, 255, 255, 0.5);
+        pointer-events: none; /* Evita que interfieran con los clics */
+        opacity: 0;
+        animation: floatAndFade 6s ease-in-out forwards;
+        z-index: 5;
+    }
+
+    @keyframes fadeUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes blink {
+        0%, 50% { opacity: 1; }
+        51%, 100% { opacity: 0; }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- NUEVA ANIMACIÓN PARA LAS FRASES --- */
+    @keyframes floatAndFade {
+        0% { opacity: 0; transform: translateY(20px) scale(0.9); }
+        20% { opacity: 1; transform: translateY(0) scale(1); }
+        80% { opacity: 1; transform: translateY(-30px) scale(1); }
+        100% { opacity: 0; transform: translateY(-50px) scale(0.9); }
+    }
+</style>
+
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div id="text" class="text"></div>
+<div id="message" style="position: absolute; top: 100px; width: 100%; text-align: center; font-size: 1.5rem; color: #fff; opacity: 0; animation: fadeIn 4s ease forwards; animation-delay: 5s;">❤️No fue casualidad encontrarte ❤️</div>
+
+<audio id="music" loop>
+    <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.wav" type="audio/wav">
+    Tu navegador no soporta audio.
+</audio>
+
+<button id="playMusic" style="position: absolute; top: 20px; right: 20px; padding: 10px 20px; background: rgba(255,255,255,0.2); border: none; border-radius: 5px; color: white; cursor: pointer; z-index: 20;">🎵 Reproducir Música</button>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+let particles = [];
+let floatingHearts = [];
+
+// Ecuación del corazón
+function heart(t) {
+    return {
+        x: 16 * Math.pow(Math.sin(t), 3),
+        y: -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t))
+    };
+}
+
+// Crear partículas
+function createParticles() {
+    particles = [];
+    for (let i = 0; i < 1200; i++) {
+        let t = Math.random() * Math.PI * 2;
+        let h = heart(t);
+
+        particles.push({
+            baseX: h.x,
+            baseY: h.y,
+            size: Math.random() * 2 + 1,
+            alpha: Math.random(),
+            offset: Math.random() * 2
+        });
+    }
+}
+createParticles();
+
+let time = 0;
+let textElement = document.getElementById('text');
+let fullText = "TE AM❤️";
+let textIndex = 0;
+
+// Función para escribir texto letra por letra
+function typeText() {
+    if (textIndex < fullText.length) {
+        textElement.textContent += fullText[textIndex];
+        textIndex++;
+        setTimeout(typeText, 200);
+    } else {
+        textElement.style.opacity = '1';
+        textElement.style.transform = 'translateY(0)';
+    }
+}
+
+// Iniciar escritura después de 2 segundos
+setTimeout(typeText, 2000);
+
+// --- NUEVA LÓGICA PARA FRASES FLOTANTES ---
+const amorFrases = [
+   "Eres mi alegría",
+    "Tu mi sol en mis días nublados",
+    "Mi lugar favorito", 
+    "Te amo más que ayer",
+    "Eres Mi luna y mis estrellas",
+    "Gracias por existir",
+    "Mi corazón es tuyo",
+    "Tú y yo",
+    "Eternamente"
+];
+
+let ultimoIndice = -1; // Variable global para recordar la última frase
+
+function crearFraseFlotante() {
+    const frase = document.createElement('div');
+    frase.className = 'floating-phrase';
+
+    // Lógica para no repetir la misma frase consecutivamente
+    let indiceAleatorio;
+    do {
+        indiceAleatorio = Math.floor(Math.random() * amorFrases.length);
+    } while (indiceAleatorio === ultimoIndice); // Si es igual a la anterior, repite el sorteo
+
+    ultimoIndice = indiceAleatorio; // Guardamos la nueva frase como "la última"
+    frase.innerText = amorFrases[indiceAleatorio];
+
+    // Posicionamiento aleatorio
+    const x = Math.random() * (window.innerWidth - 300) + 50;
+    const y = Math.random() * (window.innerHeight - 200) + 100;
+
+    frase.style.left = `${x}px`;
+    frase.style.top = `${y}px`;
+
+    document.body.appendChild(frase);
+
+    // Eliminar después de 3 segundos
+    setTimeout(() => {
+        frase.remove();
+    }, 3000);
+}
+
+// Lanzar una nueva frase cada 1.6 segundos
+setInterval(crearFraseFlotante, 1600);
+// ------------------------------------------
+
+// Animación Principal del Canvas
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let scale = 15 + Math.sin(time * 0.8) * 2; // latido más suave
+
+    // Dibujar partículas del corazón
+    particles.forEach(p => {
+        let x = canvas.width / 2 + p.baseX * scale;
+        let y = canvas.height / 2 + p.baseY * scale;
+
+        ctx.shadowColor = 'rgba(255, 100, 150, 0.8)';
+        ctx.shadowBlur = 10;
+
+        ctx.beginPath();
+        ctx.arc(x, y, p.size, 0, Math.PI * 2);
+
+        let hue = (time * 10 + p.offset * 60) % 360;
+        ctx.fillStyle = `hsla(${hue}, 80%, 70%, ${p.alpha})`;
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+
+        p.alpha += (Math.random() - 0.5) * 0.02;
+        if (p.alpha < 0.4) p.alpha = 0.4;
+        if (p.alpha > 1) p.alpha = 1;
+    });
+
+    // Dibujar corazones flotantes
+    floatingHearts.forEach((heart, index) => {
+        ctx.font = `${heart.size}px Arial`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = `rgba(255, 100, 150, ${heart.alpha})`;
+        // Se corrigió el fillText (antes tenía 4 argumentos)
+        ctx.fillText('💖', heart.x, heart.y);
+
+        heart.y -= 0.5;
+        heart.alpha -= 0.002;
+        if (heart.alpha <= 0 || heart.y < -20) {
+            floatingHearts.splice(index, 1);
+        }
+    });
+
+    if (Math.random() < 0.01) {
+        floatingHearts.push({
+            x: Math.random() * canvas.width,
+            y: canvas.height + 20,
+            size: Math.random() * 15 + 10,
+            alpha: 1
+        });
+    }
+
+    time += 0.03;
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+// Control de Música
+document.getElementById('playMusic').addEventListener('click', () => {
+    const music = document.getElementById('music');
+    if (music.paused) {
+        music.play();
+        document.getElementById('playMusic').textContent = '🎵 Pausar Música';
+    } else {
+        music.pause();
+        document.getElementById('playMusic').textContent = '🎵 Reproducir Música';
+    }
+});
+</script>
+
+</body>
+</html>
